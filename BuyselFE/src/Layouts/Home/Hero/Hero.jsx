@@ -80,22 +80,22 @@ useEffect(() => {
 
         <div className="flex flex-col lg:flex-row gap-1 md:gap-0 mt-[20px] md:mt-[-20px]">
 
-          <div className="w-full h-[50%] lg:h-[90vh] lg:w-[37%]  pl-5" style={{
+          <div className="w-full h-[50%] lg:h-[50vh] hidden lg:block lg:w-[37%]  pl-5" style={{
             backgroundImage: `url(${line})`,
             backgroundSize: "contain",
             backgroundPosition: "center",
             backgroundRepeat: "no-repeat",
           }}>
             <div className="flex flex-col justify-center h-full gap-4 text-center md:text-left"  >
-              <p className="md:text-[35px] text-[28px] instrument-sans font-bold ">Start Your<br />Real-<span className="text-[#b8b8b8]">Estate</span><br />Journey Today!</p>
-              <p className="md:text-[16px] text-[15px] text-[#000000] md:max-w-[400px] host-grotesk">Discover lands, homes, commercial buildings, hotels, malls and investment properties — all verified and listed by genuine owners and trusted agents.</p>
+              <p className="md:text-[25px] text-[28px] instrument-sans font-bold ">Start Your<br />Real-<span className="text-[#b8b8b8]">Estate</span>Journey Today!</p>
+              <p className="md:text-[13px] text-[15px] text-[#000000] md:max-w-[400px] host-grotesk">Discover lands, homes, commercial buildings, hotels, malls and investment properties — all verified and listed by genuine owners and trusted agents.</p>
               <div className="flex justify-center md:justify-start ">
                 <ButtonHead text={"Explore Properties"} />
               </div>
             </div>
           </div>
 
-          <div className="relative w-full lg:w-[63%] h-[50vh] lg:h-[90vh] overflow-hidden transition-all duration-700"
+          <div className="relative w-full lg:w-[63%] h-[35vh] lg:h-[65vh] overflow-hidden transition-all duration-700"
             style={{
               backgroundImage: `url(${images[current]})`,
               backgroundSize: "contain",
@@ -104,18 +104,18 @@ useEffect(() => {
             }}
           >
             <div className="absolute inset-0" />
-<div className="absolute bottom-15 right-6 z-20 hidden lg:flex gap-3">
+<div className="absolute bottom-17 right-6 z-20 hidden lg:flex gap-3">
   <button
     onClick={prevSlide}
-    className="bg-white/80 hover:bg-white text-black w-11 h-11 rounded-full flex items-center justify-center text-2xl transition cursor-pointer"
+    className="bg-white/80 hover:bg-white text-black w-9 h-9 rounded-full flex items-center justify-center text-2xl transition cursor-pointer"
   >
-    <ChevronLeft className="w-4 h-4 sm:w-6 sm:h-6" />
+    <ChevronLeft className="w-3 h-3 sm:w-5 sm:h-5" />
   </button>
   <button
     onClick={nextSlide}
-    className="bg-white/80 hover:bg-white text-black w-11 h-11 rounded-full flex items-center justify-center text-2xl transition cursor-pointer"
+    className="bg-white/80 hover:bg-white text-black w-9 h-9 rounded-full flex items-center justify-center text-2xl transition cursor-pointer"
   >
-    <ChevronRight className="w-4 h-4 sm:w-6 sm:h-6" />
+    <ChevronRight className="w-3 h-3 sm:w-6 sm:h-5" />
   </button>
 </div>
           </div>

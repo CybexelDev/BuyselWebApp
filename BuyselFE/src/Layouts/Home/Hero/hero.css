@@ -1,10 +1,10 @@
 .footer-cta-container {
     border-radius: 25px;
-
     background: linear-gradient(90.32deg, #f2f2f2 0.28%, rgba(143, 0, 255, 0) 99.72%), #f2f2f2;
     padding-bottom: 30px;
     width: 100%;
-    height: 90vh;
+    height: 63vh;
+    /* height: 90vh; */
     margin: 0 auto 60px auto;
     position: relative;
     
@@ -120,4 +120,22 @@
     var(--_g) 0 calc(var(--_d) + var(--y));
   mask-repeat: no-repeat;
   border-left: 15px ;
+}
+
+
+@media screen and (max-width: 800px) {
+
+.footer-cta-container {
+    border-radius: 25px;
+    background: linear-gradient(90.32deg, #f2f2f2 0.28%, rgba(143, 0, 255, 0) 99.72%), #f2f2f2;
+    padding-bottom: 30px;
+    width: 100%;
+    height: 40vh;
+    /* height: 90vh; */
+    margin: 0 auto 60px auto;
+    position: relative;
+    
+}
+
+
 }
