@@ -11,8 +11,8 @@ import { useSelector } from "react-redux";
 
 const ITEMS_PER_PAGE = 12; // you can also move this above the component
 
-function PropertiesSection({ propertiesData, dataCount }) {
-  const [page, setPage] = useState(1);
+function PropertiesSection({ propertiesData, dataCount, isLoading }) {
+    const [page, setPage] = useState(1);
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
   const user = useSelector((state) => state.user);
@@ -131,11 +131,17 @@ const addWishlist = async (id) => {
       <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-1 sm:gap-4">
 
 
-        {loading ? (
-          Array.from({ length: 8 }).map((_, index) => (
-            <SkeletonCard key={index} />
-          ))
-        ) : dataCount === 0 ? (
+        {isLoading ? (
+  <div className="col-span-2 lg:col-span-3 xl:col-span-4 flex flex-col items-center justify-center py-24 gap-3">
+    <div className="w-10 h-10 rounded-full border-4 border-[#6fba19]/20 border-t-[#6fba19] animate-spin" />
+    <p className="text-sm text-gray-600 host-grotesk">Finding properties near you...</p>
+  </div>
+) : loading ? (
+  Array.from({ length: 8 }).map((_, index) => (
+    <SkeletonCard key={index} />
+  ))
+) : dataCount === 0 ? (
+
           <div className="col-span-2 md:col-span-2 lg:col-span-3 xl:col-span-4 flex flex-col items-center justify-center py-20">
             <img
               src={noimage}
