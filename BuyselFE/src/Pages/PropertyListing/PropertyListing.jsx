@@ -11,6 +11,7 @@ import { useSearchParams } from 'react-router-dom'
 
 function PropertListing() {
   const [data, setData] = useState([])
+  const [nearbyLoading, setNearbyLoading] = useState(false)
   const [count, setCount] = useState(undefined)
   const [filters, setFilters] = useState({ purpose: "Sale", category: "Residential", });
   const [searchQuery, setSearchQuery] = useState("");                                                      
@@ -183,6 +184,9 @@ useEffect(() => {
     } catch (error) {
       
     }
+    finally {
+      if (!ignore) setNearbyLoading(false);
+    }
   };
 
   fetchData();
@@ -195,9 +199,15 @@ useEffect(() => {
 
   return (
     <>
-      <Header setParentFilters={handleFilters} onchange={(e) => setSearchQuery(e.target.value)}   filters={filters}   searchCity={city}
-  count={count}/>
-      <PropertiesSection propertiesData={data} dataCount={count} />
+     <Header
+  setParentFilters={handleFilters}
+  setNearbyLoading={setNearbyLoading}
+  onchange={(e) => setSearchQuery(e.target.value)}
+  filters={filters}
+  searchCity={city}
+  count={count}
+/>
+<PropertiesSection propertiesData={data} dataCount={count} isLoading={nearbyLoading} />
       <Footer />
     </>
   )
