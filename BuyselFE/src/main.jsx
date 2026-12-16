@@ -7,6 +7,13 @@ import { Provider } from 'react-redux';
 import { persistor, store } from './Redux/app/store.js';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { Toaster } from 'sonner';
+import Clarity from "@microsoft/clarity";
+
+const projectId = import.meta.env.VITE_CLARITY_PROJECT_ID;
+
+if (projectId) {
+  Clarity.init(projectId);
+}
 
 const client_id = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
