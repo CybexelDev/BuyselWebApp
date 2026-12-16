@@ -12,8 +12,8 @@ import { Trash2 } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 
 
-const Header = ({ setParentFilters, onchange, filters,searchCity, count }) => {
-  const [activeTab, setActiveTab] = useState("Sale");
+const Header = ({ setParentFilters, setNearbyLoading, onchange, filters, searchCity, count }) => {
+    const [activeTab, setActiveTab] = useState("Sale");
   const [activeCategory, setActiveCategory] = useState("Residential");
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const navigate=useNavigate()
@@ -40,32 +40,30 @@ const handleClearLocation = () => {
       navigate("/agents");
     }
   };
-  const handleNearbyClick = () => {
-    if (!navigator.geolocation) {
-      toast.error("Geolocation not supported");
-      return;
-    }
+ const handleNearbyClick = () => {
+  if (!navigator.geolocation) {
+    toast.error("Geolocation not supported");
+    return;
+  }
 
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        const lat = position.coords.latitude;
-        const lng = position.coords.longitude;
+  setNearbyLoading(true);
 
-        const data = await getNearbyProperties(lat, lng);
-        setParentFilters({
-          nearby: true,
-          lat,
-          lng,
-        });
-      },
-      
-      () => {
-        toast.warning("Please allow location access");
-      }
-      
-    );
-  };
-  1
+  navigator.geolocation.getCurrentPosition(
+    (position) => {
+      setParentFilters({
+        nearby: true,
+        lat: position.coords.latitude,
+        lng: position.coords.longitude,
+      });
+    },
+    () => {
+      setNearbyLoading(false);
+      toast.warning("Please allow location access");
+    },
+    { timeout: 10000 }
+  );
+};
+  
   const displayLocation =
   filters?.district && filters?.city
     ? ` ${filters.city},${filters.district},`
@@ -455,30 +453,219 @@ const cities = selectedDistrictObj?.cities || [];
     </div>
   );
 };
+const FilterSelect = ({
+  label,
+  options = [],
+  value,
+  onChange,
+  disabled = false,
+  placeholder = "All",
+  searchable,
+}) => {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [highlight, setHighlight] = useState(0);
+  const wrapRef = useRef(null);
+  const listRef = useRef(null);
+  const searchRef = useRef(null);
 
-const FilterSelect = ({ label, options, value, onChange }) => (
-  <div>
-    <label className="block text-sm font-semibold mb-1">{label}</label>
-    <div className="relative">
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="w-full bg-[#E0E4DB] rounded-[9px] p-3 outline-none text-black appearance-none"
+  const showSearch = searchable ?? options.length > 6;
+
+  const filtered = options.filter((o) =>
+    String(o).toLowerCase().includes(query.trim().toLowerCase())
+  );
+  // "All" row only when not searching
+  const items = query ? filtered : ["", ...filtered];
+
+  const close = () => {
+    setOpen(false);
+    setQuery("");
+  };
+
+  const select = (val) => {
+    onChange(val);
+    close();
+  };
+
+  // outside click
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) close();
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [open]);
+
+  // close if disabled, focus search on open
+  useEffect(() => {
+    if (disabled) close();
+  }, [disabled]);
+
+  useEffect(() => {
+    if (open) {
+      const idx = items.findIndex((i) => i === value);
+      setHighlight(idx >= 0 ? idx : 0);
+      if (showSearch) setTimeout(() => searchRef.current?.focus(), 30);
+    }
+  }, [open]);
+
+  // keep highlighted row in view
+  useEffect(() => {
+    if (!open) return;
+    listRef.current
+      ?.querySelector(`[data-index="${highlight}"]`)
+      ?.scrollIntoView({ block: "nearest" });
+  }, [highlight, open]);
+
+  const handleKeyDown = (e) => {
+    if (disabled) return;
+    if (!open && (e.key === "Enter" || e.key === " " || e.key === "ArrowDown")) {
+      e.preventDefault();
+      setOpen(true);
+      return;
+    }
+    if (!open) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setHighlight((h) => Math.min(h + 1, items.length - 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setHighlight((h) => Math.max(h - 1, 0));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (items[highlight] !== undefined) select(items[highlight]);
+    } else if (e.key === "Escape") {
+      e.stopPropagation();
+      close();
+    }
+  };
+
+  return (
+    <div ref={wrapRef} className="relative" onKeyDown={handleKeyDown}>
+      <style>{`
+        @keyframes fsDrop {
+          from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+          to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .fs-drop { animation: fsDrop 160ms cubic-bezier(0.16, 1, 0.3, 1); transform-origin: top; }
+        .fs-scroll::-webkit-scrollbar { width: 6px; }
+        .fs-scroll::-webkit-scrollbar-thumb { background: #c9d2bd; border-radius: 999px; }
+        .fs-scroll::-webkit-scrollbar-track { background: transparent; }
+      `}</style>
+
+      <label className="block text-[13px] font-semibold instrument-sans mb-1.5 text-black">
+        {label}
+      </label>
+
+      {/* Trigger */}
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className={`w-full flex items-center justify-between gap-2 rounded-[11px] px-3.5 h-[44px] text-[13px] instrument-sans text-left border transition-all duration-200
+          ${disabled
+            ? "bg-[#F1F3EE] border-transparent text-[#B0B5A8] cursor-not-allowed"
+            : open
+            ? "bg-white border-[#6fba19] ring-4 ring-[#6fba19]/15 cursor-pointer"
+            : "bg-[#EEF1EA] border-transparent hover:bg-[#E6EAE0] cursor-pointer"
+          }`}
       >
-        <option value="">All</option>
-        {options.map((opt) => (
-          <option key={opt} value={opt}>
-            {opt}
-          </option>
-        ))}
-      </select>
-      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-black">
-        <svg width="12" height="8" viewBox="0 0 12 8" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M1 1L6 6L11 1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        </svg>
-      </div>
-    </div>
-  </div>
-);
+        <span
+          className={`truncate font-medium ${
+            value ? "text-black" : disabled ? "text-[#B0B5A8]" : "text-[#7a7f73]"
+          }`}
+        >
+          {value || (disabled ? `Select previous first` : placeholder)}
+        </span>
 
+        <span className="flex items-center gap-1.5 shrink-0">
+          {value && !disabled && (
+            <span
+              role="button"
+              aria-label="Clear"
+              onClick={(e) => {
+                e.stopPropagation();
+                select("");
+              }}
+              className="w-[18px] h-[18px] rounded-full bg-black/10 hover:bg-black/20 flex items-center justify-center text-black text-[11px] leading-none"
+            >
+              &times;
+            </span>
+          )}
+          <svg
+            width="12"
+            height="8"
+            viewBox="0 0 12 8"
+            fill="none"
+            className={`transition-transform duration-200 ${open ? "rotate-180 text-[#6fba19]" : "text-black"}`}
+          >
+            <path d="M1 1L6 6L11 1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+      </button>
+
+      {/* Panel */}
+      {open && (
+        <div className="fs-drop absolute left-0 right-0 top-[calc(100%+6px)] z-50 bg-white rounded-[14px] border border-[#E3E7DD] shadow-[0_12px_32px_-8px_rgba(0,0,0,0.18)] overflow-hidden">
+          {showSearch && (
+            <div className="p-2 border-b border-[#EEF1EA]">
+              <div className="flex items-center gap-2 bg-[#F5F7F2] rounded-lg px-2.5 h-[36px]">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" className="text-[#8a8f82] shrink-0">
+                  <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
+                  <path d="M20 20l-3.5-3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                </svg>
+                <input
+                  ref={searchRef}
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setHighlight(0);
+                  }}
+                  placeholder={`Search ${label.toLowerCase()}...`}
+                  className="flex-1 bg-transparent outline-none text-[12.5px] instrument-sans text-black placeholder:text-[#9a9f92]"
+                />
+              </div>
+            </div>
+          )}
+
+          <ul ref={listRef} role="listbox" className="fs-scroll max-h-[210px] overflow-y-auto p-1.5">
+            {items.length === 0 && (
+              <li className="px-3 py-6 text-center text-[12.5px] text-[#8a8f82] instrument-sans">
+                No results found
+              </li>
+            )}
+
+            {items.map((opt, i) => {
+              const isSelected = opt === value;
+              const isAll = opt === "";
+              return (
+                <li
+                  key={isAll ? "__all" : opt}
+                  data-index={i}
+                  role="option"
+                  aria-selected={isSelected}
+                  onClick={() => select(opt)}
+                  onMouseEnter={() => setHighlight(i)}
+                  className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-[13px] instrument-sans cursor-pointer transition-colors
+                    ${isSelected ? "bg-[#6fba19]/10 text-[#4f8a0f] font-semibold" : "text-black"}
+                    ${highlight === i && !isSelected ? "bg-[#F2F5EE]" : ""}`}
+                >
+                  <span className="truncate">{isAll ? placeholder : opt}</span>
+                  {isSelected && (
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" className="shrink-0 text-[#6fba19]">
+                      <path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+};
 export default Header;
