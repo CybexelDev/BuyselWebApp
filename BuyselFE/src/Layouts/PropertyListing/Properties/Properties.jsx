@@ -12,13 +12,14 @@ import { useSelector } from "react-redux";
 const ITEMS_PER_PAGE = 12; // you can also move this above the component
 
 function PropertiesSection({ propertiesData, dataCount, isLoading }) {
-    const [page, setPage] = useState(1);
+  const [page, setPage] = useState(1);
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
   const user = useSelector((state) => state.user);
   const agent = useSelector((state) => state.agent);
 
   // Load data, and go back to page 1 only when new data arrives
+  
   useEffect(() => {
     if (dataCount === undefined) {
       setLoading(true);
@@ -142,22 +143,68 @@ const addWishlist = async (id) => {
   ))
 ) : dataCount === 0 ? (
 
-          <div className="col-span-2 md:col-span-2 lg:col-span-3 xl:col-span-4 flex flex-col items-center justify-center py-20">
-            <img
-              src={noimage}
-              alt="No Properties"
-              className="w-15 mb-4 opacity-80"
-            />
+          // <div className="col-span-2 md:col-span-2 lg:col-span-3 xl:col-span-4 flex flex-col items-center justify-center py-20">
+          //   <img
+          //     src={noimage}
+          //     alt="No Properties"
+          //     className="w-15 mb-4 opacity-80"
+          //   />
 
-            <h3 className="text-lg font-semibold text-gray-700">
-              No Properties Available
-            </h3>
+          //   <h3 className="text-lg font-semibold text-gray-700">
+          //     No Properties Available
+          //   </h3>
 
-            <p className="text-gray-500 text-sm mt-2 text-center max-w-md">
-              There are currently no properties available in this category.
-            </p>
+          //   <p className="text-gray-500 text-sm mt-2 text-center max-w-md">
+          //     There are currently no properties available in this category.
+          //   </p>
 
-          </div>
+
+
+          // </div>
+
+
+          <div className="col-span-2 md:col-span-2 lg:col-span-3 xl:col-span-4 flex flex-col items-center justify-center py-20 px-4">
+  <img
+    src={noimage}
+    alt="No Properties"
+    className="w-15 mb-4 opacity-80"
+  />
+
+  <h3 className="text-lg font-semibold text-gray-700">
+    No Properties Available
+  </h3>
+
+  <p className="text-gray-500 text-sm mt-2 text-center max-w-md">
+    There are currently no properties available in this category.
+  </p>
+
+  <div className="mt-6 w-full max-w-md rounded-2xl shadow-lg bg-gray-50 p-5 text-center">
+    <h4 className="text-base font-semibold text-gray-800">
+      Looking for a specific property?
+    </h4>
+    <p className="mt-1 text-[12px] md:text-[13px] text-gray-500">
+      Connect with the Buysel team and we'll help you find the property you need.
+    </p>
+
+    <div className="mt-4 flex  justify-center gap-3">
+      <a href={`https://wa.me/91 9072919995?text=${encodeURIComponent(
+          "Hi Buysel team, I'm looking for a property. Can you help me?"
+        )}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="rounded-xl bg-[#6fba19] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#71cb0a] transition"
+      >
+        WhatsApp Us
+      </a>
+
+      <a href="tel:+91 9072919995"
+        className="rounded-xl border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100 transition"
+      >
+        Call Us
+      </a>
+    </div>
+  </div>
+</div>
         ) : (
           currentProperties.map((property) => (
             <Propertycard
